@@ -6,9 +6,50 @@ $path_to_root = "../..";
 include_once($path_to_root . "/gl/includes/db/gl_db_currencies.inc");
 include_once($path_to_root . "/includes/banking.inc");
 
+/**
+ * @SWG\Definition(
+ *   definition="Currency",
+ *   type="object",
+ *   description="A currency",
+ *   @SWG\Property(property="curr_abrev", type="string", example="USD",
+ *     description="Currency code, used as the id"
+ *   ),
+ *   @SWG\Property(property="currency", type="string", example="US Dollars"),
+ *   @SWG\Property(property="curr_symbol", type="string", example="$"),
+ *   @SWG\Property(property="country", type="string", example="United States"),
+ *   @SWG\Property(property="hundreds_name", type="string", example="Cents",
+ *     description="Name of the fractional unit"
+ *   )
+ * )
+ */
 class Currencies
 {
-    // Get Items
+    /**
+     * @SWG\Get(
+     *   path="/currencies",
+     *   summary="List active currencies",
+     *   description="Paged by RESULTS_PER_PAGE (2, set in index.php). Without page, the first page is returned.",
+     *   tags={"currencies"},
+     *   operationId="listCurrencies",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="1-based page number, defaults to 1",
+     *     in="query",
+     *     name="page",
+     *     required=false,
+     *     type="integer"
+     *   ),
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(
+     *       type="array",
+     *       @SWG\Items(ref="#/definitions/Currency")
+     *     )
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function get($rest)
     {
         $req = $rest->request();
@@ -24,7 +65,29 @@ class Currencies
         }
     }
 
-    // Get Specific Item by Stock Id
+    /**
+     * @SWG\Get(
+     *   path="/currencies/{id}",
+     *   summary="Get currency by code",
+     *   description="Returns every column of the currency, including auto_update and inactive, each also repeated under its numeric column index. An unknown code returns an empty array.",
+     *   tags={"currencies"},
+     *   operationId="getCurrency",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="Currency code",
+     *     in="path",
+     *     name="id",
+     *     required=true,
+     *     type="string"
+     *   ),
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(ref="#/definitions/Currency")
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function getById($rest, $id)
     {
         $curr = get_currency($id);
@@ -34,6 +97,38 @@ class Currencies
         api_success_response(json_encode($curr));
     }
 
+    /**
+     * @SWG\Get(
+     *   path="/exrates/{curr_abrev}",
+     *   summary="Get the latest exchange rate on or before today",
+     *   description="Legacy route, kept for existing callers. Use /exchangerates/{currency}/current instead. When no rate is stored on or before today, rate and date are null.",
+     *   tags={"currencies"},
+     *   operationId="getLastExchangeRate",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="Currency code",
+     *     in="path",
+     *     name="curr_abrev",
+     *     required=true,
+     *     type="string"
+     *   ),
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(
+     *       type="object",
+     *       @SWG\Property(property="curr_abrev", type="string", example="EUR"),
+     *       @SWG\Property(property="rate", type="number", example="1.1",
+     *         description="Buy rate"
+     *       ),
+     *       @SWG\Property(property="date", type="string", example="2018-06-22",
+     *         description="ISO8601 date of the rate"
+     *       )
+     *     )
+     *   ),
+     *   deprecated=true
+     * )
+     */
     public function getLastExchangeRate($rest, $currencyCode)
     {
         $date = date2sql(Today());

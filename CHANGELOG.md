@@ -1,5 +1,12 @@
 # CHANGELOG
 
+#### December 2026
+
+- 04 Dec: Document the item category, currency, tax type, tax group, location,
+  item cost and GL account type endpoints with `@SWG` annotations, correct the
+  trial balance path (`/glquery`, not `/glqueries`), and regenerate
+  `swagger.json` (part of #36).
+
 #### September 2026
 
 - 21 Sep: Fix credit notes (`trans_type` 11), which could not be posted at all.

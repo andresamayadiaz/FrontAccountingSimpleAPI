@@ -5,9 +5,44 @@ $path_to_root = "../..";
 
 include_once($path_to_root . "/taxes/db/tax_groups_db.inc");
 
+/**
+ * @SWG\Definition(
+ *   definition="TaxGroup",
+ *   type="object",
+ *   description="A tax group, the set of tax types charged to a customer or supplier",
+ *   @SWG\Property(property="id", type="integer", example="1"),
+ *   @SWG\Property(property="name", type="string", example="Tax"),
+ *   @SWG\Property(property="inactive", type="integer", example="0")
+ * )
+ */
 class TaxGroups
 {
-    // Get Items
+    /**
+     * @SWG\Get(
+     *   path="/taxgroups",
+     *   summary="List active tax groups",
+     *   description="Paged by RESULTS_PER_PAGE (2, set in index.php). Without page, the first page is returned.",
+     *   tags={"taxgroups"},
+     *   operationId="listTaxGroups",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="1-based page number, defaults to 1",
+     *     in="query",
+     *     name="page",
+     *     required=false,
+     *     type="integer"
+     *   ),
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(
+     *       type="array",
+     *       @SWG\Items(ref="#/definitions/TaxGroup")
+     *     )
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function get($rest)
     {
         $req = $rest->request();

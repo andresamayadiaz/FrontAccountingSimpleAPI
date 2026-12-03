@@ -172,6 +172,274 @@
                 "deprecated": false
             }
         },
+        "/category": {
+            "get": {
+                "tags": [
+                    "category"
+                ],
+                "summary": "List item categories",
+                "operationId": "listCategories",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Category"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            },
+            "post": {
+                "tags": [
+                    "category"
+                ],
+                "summary": "Add item category",
+                "operationId": "addCategory",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "body",
+                        "in": "body",
+                        "description": "Item category. All fields except category_id and dflt_no_sale are required",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Category"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The category as stored, including its new category_id. Every column is also repeated under its numeric column index",
+                        "schema": {
+                            "$ref": "#/definitions/Category"
+                        }
+                    },
+                    "412": {
+                        "description": "A required field is missing"
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/category/{id}": {
+            "get": {
+                "tags": [
+                    "category"
+                ],
+                "summary": "Get item category by id",
+                "description": "Returns every column of the category, including dflt_dim1, dflt_dim2, dflt_no_purchase and inactive. An unknown id returns an empty array.",
+                "operationId": "getCategory",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the item category",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "$ref": "#/definitions/Category"
+                        }
+                    }
+                },
+                "deprecated": false
+            },
+            "put": {
+                "tags": [
+                    "category"
+                ],
+                "summary": "Update item category",
+                "operationId": "updateCategory",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the item category",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "body",
+                        "in": "body",
+                        "description": "Item category. All fields except category_id and dflt_no_sale are required",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Category"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The text 'Category has been updated'"
+                    },
+                    "400": {
+                        "description": "No category with that id"
+                    },
+                    "412": {
+                        "description": "A required field is missing"
+                    }
+                },
+                "deprecated": false
+            },
+            "delete": {
+                "tags": [
+                    "category"
+                ],
+                "summary": "Delete item category",
+                "operationId": "deleteCategory",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the item category",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The text 'Category has been deleted'"
+                    },
+                    "400": {
+                        "description": "No category with that id"
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/currencies": {
+            "get": {
+                "tags": [
+                    "currencies"
+                ],
+                "summary": "List active currencies",
+                "description": "Paged by RESULTS_PER_PAGE (2, set in index.php). Without page, the first page is returned.",
+                "operationId": "listCurrencies",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "1-based page number, defaults to 1",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Currency"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/currencies/{id}": {
+            "get": {
+                "tags": [
+                    "currencies"
+                ],
+                "summary": "Get currency by code",
+                "description": "Returns every column of the currency, including auto_update and inactive, each also repeated under its numeric column index. An unknown code returns an empty array.",
+                "operationId": "getCurrency",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Currency code",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "$ref": "#/definitions/Currency"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/exrates/{curr_abrev}": {
+            "get": {
+                "tags": [
+                    "currencies"
+                ],
+                "summary": "Get the latest exchange rate on or before today",
+                "description": "Legacy route, kept for existing callers. Use /exchangerates/{currency}/current instead. When no rate is stored on or before today, rate and date are null.",
+                "operationId": "getLastExchangeRate",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "curr_abrev",
+                        "in": "path",
+                        "description": "Currency code",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "properties": {
+                                "curr_abrev": {
+                                    "type": "string",
+                                    "example": "EUR"
+                                },
+                                "rate": {
+                                    "description": "Buy rate",
+                                    "type": "number",
+                                    "example": "1.1"
+                                },
+                                "date": {
+                                    "description": "ISO8601 date of the rate",
+                                    "type": "string",
+                                    "example": "2018-06-22"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "deprecated": true
+            }
+        },
         "/dimensions": {
             "get": {
                 "tags": [
@@ -717,7 +985,52 @@
                 "deprecated": false
             }
         },
-        "/glqueries/trialbalance/{start}/{end}/": {
+        "/glaccounttypes": {
+            "get": {
+                "tags": [
+                    "glaccounts"
+                ],
+                "summary": "List active GL account types",
+                "operationId": "listGLAccountTypes",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "properties": {
+                                    "id": {
+                                        "description": "Account type id, used as account_type on a GLAccount",
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Current Assets"
+                                    },
+                                    "class_id": {
+                                        "description": "Id of the account class the type belongs to",
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "parent": {
+                                        "description": "Id of the parent account type, empty for a top level type",
+                                        "type": "string",
+                                        "example": ""
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/glquery/trialbalance/{start}/{end}/": {
             "get": {
                 "tags": [
                     "glquery/trialbalance"
@@ -773,6 +1086,158 @@
                                 "$ref": "#/definitions/GLTrialBalanceLine"
                             }
                         }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/itemcosts/{id}": {
+            "get": {
+                "tags": [
+                    "itemcosts"
+                ],
+                "summary": "Get the unit cost of an inventory item",
+                "description": "The unit cost is the item's material_cost. For an unknown stock id unit_cost is false.",
+                "operationId": "getItemCost",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Stock id of the item",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "properties": {
+                                "stock_id": {
+                                    "type": "string",
+                                    "example": "ITEM1"
+                                },
+                                "unit_cost": {
+                                    "type": "number",
+                                    "example": "1"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "deprecated": false
+            },
+            "put": {
+                "tags": [
+                    "itemcosts"
+                ],
+                "summary": "Update the standard cost of an inventory item",
+                "description": "Posts a cost update through FrontAccounting's stock_cost_update(), which also writes the GL adjustment for stock on hand. The stock id is not checked: an unknown one is also answered with 200.",
+                "operationId": "updateItemCost",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Stock id of the item",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "material_cost",
+                        "in": "formData",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "labour_cost",
+                        "in": "formData",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "overhead_cost",
+                        "in": "formData",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "properties": {
+                                "stock_id": {
+                                    "type": "string",
+                                    "example": "ITEM1"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/locations": {
+            "get": {
+                "tags": [
+                    "locations"
+                ],
+                "summary": "List inventory locations",
+                "operationId": "listLocations",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Location"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            },
+            "post": {
+                "tags": [
+                    "locations"
+                ],
+                "summary": "Add inventory location",
+                "description": "loc_code is not checked for duplicates. Adding an existing loc_code fails inside FrontAccounting, and the response is not JSON.",
+                "operationId": "addLocation",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "body",
+                        "in": "body",
+                        "description": "Location to be added. loc_code and location_name are required, the rest default to empty",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Location"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The location as stored. Every column is also repeated under its numeric column index",
+                        "schema": {
+                            "$ref": "#/definitions/Location"
+                        }
+                    },
+                    "412": {
+                        "description": "loc_code or location_name is missing"
                     }
                 },
                 "deprecated": false
@@ -1189,6 +1654,105 @@
                 },
                 "deprecated": false
             }
+        },
+        "/taxgroups": {
+            "get": {
+                "tags": [
+                    "taxgroups"
+                ],
+                "summary": "List active tax groups",
+                "description": "Paged by RESULTS_PER_PAGE (2, set in index.php). Without page, the first page is returned.",
+                "operationId": "listTaxGroups",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "1-based page number, defaults to 1",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/TaxGroup"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/taxtypes": {
+            "get": {
+                "tags": [
+                    "taxtypes"
+                ],
+                "summary": "List item tax types",
+                "description": "Paged by RESULTS_PER_PAGE (2, set in index.php). Without page, the first page is returned.",
+                "operationId": "listItemTaxTypes",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "1-based page number, defaults to 1",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ItemTaxType"
+                            }
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/taxtypes/{id}": {
+            "get": {
+                "tags": [
+                    "taxtypes"
+                ],
+                "summary": "Get tax type by id",
+                "description": "Note that this returns a tax type (rate and GL accounts), not an item tax type as listed by /taxtypes, even though the ids look alike. An unknown id returns an empty array.",
+                "operationId": "getTaxType",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the tax type",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "schema": {
+                            "$ref": "#/definitions/TaxType"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
         }
     },
     "definitions": {
@@ -1262,6 +1826,94 @@
             },
             "type": "object",
             "format": ""
+        },
+        "Category": {
+            "description": "An item category, holding the defaults given to new inventory items in it",
+            "properties": {
+                "category_id": {
+                    "description": "Assigned by FrontAccounting when the category is added",
+                    "type": "integer",
+                    "example": "1"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Components"
+                },
+                "dflt_tax_type": {
+                    "description": "Item tax type id, see /taxtypes",
+                    "type": "integer",
+                    "example": "1"
+                },
+                "dflt_units": {
+                    "description": "Unit of measure abbreviation",
+                    "type": "string",
+                    "example": "each"
+                },
+                "dflt_mb_flag": {
+                    "description": "B for purchased, M for manufactured, D for service",
+                    "type": "string",
+                    "example": "B"
+                },
+                "dflt_sales_act": {
+                    "description": "Sales GL account code",
+                    "type": "string",
+                    "example": "4010"
+                },
+                "dflt_cogs_act": {
+                    "description": "Cost of goods sold GL account code",
+                    "type": "string",
+                    "example": "5010"
+                },
+                "dflt_inventory_act": {
+                    "description": "Inventory GL account code",
+                    "type": "string",
+                    "example": "1510"
+                },
+                "dflt_adjustment_act": {
+                    "description": "Inventory adjustments GL account code",
+                    "type": "string",
+                    "example": "5040"
+                },
+                "dflt_wip_act": {
+                    "description": "Work in progress (assembly) GL account code",
+                    "type": "string",
+                    "example": "1530"
+                },
+                "dflt_no_sale": {
+                    "description": "Read only. Always written as 0 by this API",
+                    "type": "integer",
+                    "example": "0"
+                }
+            },
+            "type": "object"
+        },
+        "Currency": {
+            "description": "A currency",
+            "properties": {
+                "curr_abrev": {
+                    "description": "Currency code, used as the id",
+                    "type": "string",
+                    "example": "USD"
+                },
+                "currency": {
+                    "type": "string",
+                    "example": "US Dollars"
+                },
+                "curr_symbol": {
+                    "type": "string",
+                    "example": "$"
+                },
+                "country": {
+                    "type": "string",
+                    "example": "United States"
+                },
+                "hundreds_name": {
+                    "description": "Name of the fractional unit",
+                    "type": "string",
+                    "example": "Cents"
+                }
+            },
+            "type": "object"
         },
         "Dimension": {
             "description": "A Dimension",
@@ -1401,6 +2053,45 @@
             "type": "object",
             "format": ""
         },
+        "Location": {
+            "description": "An inventory location",
+            "properties": {
+                "loc_code": {
+                    "description": "Short code used as the id, up to 5 characters",
+                    "type": "string",
+                    "example": "DEF"
+                },
+                "location_name": {
+                    "type": "string",
+                    "example": "Default"
+                },
+                "delivery_address": {
+                    "type": "string",
+                    "example": ""
+                },
+                "phone": {
+                    "type": "string",
+                    "example": ""
+                },
+                "phone2": {
+                    "type": "string",
+                    "example": ""
+                },
+                "fax": {
+                    "type": "string",
+                    "example": ""
+                },
+                "email": {
+                    "type": "string",
+                    "example": ""
+                },
+                "contact": {
+                    "type": "string",
+                    "example": ""
+                }
+            },
+            "type": "object"
+        },
         "JournalEntry": {
             "description": "A single Journal Entry",
             "properties": {
@@ -1476,6 +2167,82 @@
             },
             "type": "object",
             "format": ""
+        },
+        "TaxGroup": {
+            "description": "A tax group, the set of tax types charged to a customer or supplier",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "example": "1"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Tax"
+                },
+                "inactive": {
+                    "type": "integer",
+                    "example": "0"
+                }
+            },
+            "type": "object"
+        },
+        "ItemTaxType": {
+            "description": "An item tax type, as set on inventory items and item categories",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "example": "1"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Regular"
+                },
+                "exempt": {
+                    "description": "1 if items of this type are exempt from all taxes",
+                    "type": "integer",
+                    "example": "0"
+                }
+            },
+            "type": "object"
+        },
+        "TaxType": {
+            "description": "A tax type: a tax rate and the GL accounts it posts to",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "example": "1"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Tax"
+                },
+                "rate": {
+                    "description": "Rate in percent",
+                    "type": "number",
+                    "example": "5"
+                },
+                "sales_gl_code": {
+                    "type": "string",
+                    "example": "2150"
+                },
+                "purchasing_gl_code": {
+                    "type": "string",
+                    "example": "2150"
+                },
+                "inactive": {
+                    "type": "integer",
+                    "example": "0"
+                },
+                "SalesAccountName": {
+                    "type": "string",
+                    "example": "Sales Tax"
+                },
+                "PurchasingAccountName": {
+                    "type": "string",
+                    "example": "Sales Tax"
+                }
+            },
+            "type": "object"
         }
     },
     "externalDocs": {
