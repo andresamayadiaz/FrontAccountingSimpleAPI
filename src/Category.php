@@ -5,9 +5,64 @@ $path_to_root = "../..";
 
 include_once($path_to_root . "/inventory/includes/db/items_category_db.inc");
 
+/**
+ * @SWG\Definition(
+ *   definition="Category",
+ *   type="object",
+ *   description="An item category, holding the defaults given to new inventory items in it",
+ *   @SWG\Property(property="category_id", type="integer", example="1",
+ *     description="Assigned by FrontAccounting when the category is added"
+ *   ),
+ *   @SWG\Property(property="description", type="string", example="Components"),
+ *   @SWG\Property(property="dflt_tax_type", type="integer", example="1",
+ *     description="Item tax type id, see /taxtypes"
+ *   ),
+ *   @SWG\Property(property="dflt_units", type="string", example="each",
+ *     description="Unit of measure abbreviation"
+ *   ),
+ *   @SWG\Property(property="dflt_mb_flag", type="string", example="B",
+ *     description="B for purchased, M for manufactured, D for service"
+ *   ),
+ *   @SWG\Property(property="dflt_sales_act", type="string", example="4010",
+ *     description="Sales GL account code"
+ *   ),
+ *   @SWG\Property(property="dflt_cogs_act", type="string", example="5010",
+ *     description="Cost of goods sold GL account code"
+ *   ),
+ *   @SWG\Property(property="dflt_inventory_act", type="string", example="1510",
+ *     description="Inventory GL account code"
+ *   ),
+ *   @SWG\Property(property="dflt_adjustment_act", type="string", example="5040",
+ *     description="Inventory adjustments GL account code"
+ *   ),
+ *   @SWG\Property(property="dflt_wip_act", type="string", example="1530",
+ *     description="Work in progress (assembly) GL account code"
+ *   ),
+ *   @SWG\Property(property="dflt_no_sale", type="integer", example="0",
+ *     description="Read only. Always written as 0 by this API"
+ *   )
+ * )
+ */
 class Category
 {
-    // Get Items
+    /**
+     * @SWG\Get(
+     *   path="/category",
+     *   summary="List item categories",
+     *   tags={"category"},
+     *   operationId="listCategories",
+     *   produces={"application/json"},
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(
+     *       type="array",
+     *       @SWG\Items(ref="#/definitions/Category")
+     *     )
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function get($rest)
     {
         $req = $rest->request();
@@ -23,14 +78,58 @@ class Category
         }
     }
 
-    // Get Specific Item by Stock Id
+    /**
+     * @SWG\Get(
+     *   path="/category/{id}",
+     *   summary="Get item category by id",
+     *   description="Returns every column of the category, including dflt_dim1, dflt_dim2, dflt_no_purchase and inactive. An unknown id returns an empty array.",
+     *   tags={"category"},
+     *   operationId="getCategory",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="ID of the item category",
+     *     in="path",
+     *     name="id",
+     *     required=true,
+     *     type="integer"
+     *   ),
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(ref="#/definitions/Category")
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function getById($rest, $id)
     {
         $catego = get_item_category($id);
         api_success_response(json_encode(api_ensureAssociativeArray($catego)));
     }
 
-    // Add Item
+    /**
+     * @SWG\Post(
+     *   path="/category",
+     *   summary="Add item category",
+     *   tags={"category"},
+     *   operationId="addCategory",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     name="body",
+     *     in="body",
+     *     description="Item category. All fields except category_id and dflt_no_sale are required",
+     *     required=true,
+     *     @SWG\Schema(ref="#/definitions/Category"),
+     *   ),
+     *   @SWG\Response(
+     *     response=201,
+     *     description="The category as stored, including its new category_id. Every column is also repeated under its numeric column index",
+     *     @SWG\Schema(ref="#/definitions/Category")
+     *   ),
+     *   @SWG\Response(response=412, description="A required field is missing"),
+     *   deprecated=false
+     * )
+     */
     public function post($rest)
     {
         $req = $rest->request();
@@ -95,7 +194,33 @@ class Category
             api_error(500, 'Could Not Save to Database');
         }
     }
-    // Edit Specific Item
+    /**
+     * @SWG\Put(
+     *   path="/category/{id}",
+     *   summary="Update item category",
+     *   tags={"category"},
+     *   operationId="updateCategory",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="ID of the item category",
+     *     in="path",
+     *     name="id",
+     *     required=true,
+     *     type="integer"
+     *   ),
+     *   @SWG\Parameter(
+     *     name="body",
+     *     in="body",
+     *     description="Item category. All fields except category_id and dflt_no_sale are required",
+     *     required=true,
+     *     @SWG\Schema(ref="#/definitions/Category"),
+     *   ),
+     *   @SWG\Response(response=200, description="The text 'Category has been updated'"),
+     *   @SWG\Response(response=400, description="No category with that id"),
+     *   @SWG\Response(response=412, description="A required field is missing"),
+     *   deprecated=false
+     * )
+     */
     public function put($rest, $id)
     {
         $req = $rest->request();
@@ -159,7 +284,25 @@ class Category
 
         api_success_response("Category has been updated");
     }
-    // Delete Specific Item
+    /**
+     * @SWG\Delete(
+     *   path="/category/{id}",
+     *   summary="Delete item category",
+     *   tags={"category"},
+     *   operationId="deleteCategory",
+     *   produces={"application/json"},
+     *   @SWG\Parameter(
+     *     description="ID of the item category",
+     *     in="path",
+     *     name="id",
+     *     required=true,
+     *     type="integer"
+     *   ),
+     *   @SWG\Response(response=200, description="The text 'Category has been deleted'"),
+     *   @SWG\Response(response=400, description="No category with that id"),
+     *   deprecated=false
+     * )
+     */
     public function delete($rest, $id)
     {
         $req = $rest->request();

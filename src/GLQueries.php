@@ -43,7 +43,7 @@ class GLQueries
      */
     /**
      * @SWG\Get(
-     *   path="/glqueries/trialbalance/{start}/{end}/",
+     *   path="/glquery/trialbalance/{start}/{end}/",
      *   summary="Query the GL Trial Balance",
      *   tags={"glquery/trialbalance"},
      *   operationId="queryTrialBalance",

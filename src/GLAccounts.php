@@ -232,7 +232,36 @@ class GLAccounts
         \api_success_response(array('msg' => 'deleted', 'id' => $id));
     }
 
-    // TODO Docs CP 2018-06
+    /**
+     * @SWG\Get(
+     *   path="/glaccounttypes",
+     *   summary="List active GL account types",
+     *   tags={"glaccounts"},
+     *   operationId="listGLAccountTypes",
+     *   produces={"application/json"},
+     *   @SWG\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @SWG\Schema(
+     *       type="array",
+     *       @SWG\Items(
+     *         type="object",
+     *         @SWG\Property(property="id", type="string", example="1",
+     *           description="Account type id, used as account_type on a GLAccount"
+     *         ),
+     *         @SWG\Property(property="name", type="string", example="Current Assets"),
+     *         @SWG\Property(property="class_id", type="string", example="1",
+     *           description="Id of the account class the type belongs to"
+     *         ),
+     *         @SWG\Property(property="parent", type="string", example="",
+     *           description="Id of the parent account type, empty for a top level type"
+     *         )
+     *       )
+     *     )
+     *   ),
+     *   deprecated=false
+     * )
+     */
     public function getTypes($rest)
     {
         $accttypes = get_account_types();
