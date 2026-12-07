@@ -2,6 +2,11 @@
 
 #### December 2026
 
+- 07 Dec: Fix `GET /category/?page=N`, which built its SQL without a space
+  before `LIMIT` (`t.idLIMIT`) and so could not list a page of categories.
+  Fix the legacy `GET /exrates/{curr_abrev}` for a currency with no stored
+  rate: it fell through to the found-a-rate response and answered `rate` and
+  `date` as null; it now answers `rate` 0 and today's date, as intended.
 - 04 Dec: Document the item category, currency, tax type, tax group, location,
   item cost and GL account type endpoints with `@SWG` annotations, correct the
   trial balance path (`/glquery`, not `/glqueries`), and regenerate

@@ -330,7 +330,7 @@ class Category
             . TB_PREF . "stock_category c, "
             . TB_PREF . "item_tax_types t WHERE c.dflt_tax_type=t.id";
         if ($from !== null) {
-            $sql .= "LIMIT " . $from . ", " . RESULTS_PER_PAGE;
+            $sql .= " LIMIT " . $from . ", " . RESULTS_PER_PAGE;
         }
 
         $query = db_query($sql, "error");
