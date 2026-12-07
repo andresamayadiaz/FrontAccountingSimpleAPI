@@ -36,4 +36,22 @@ class ExchangeRatesTest extends Crud_Base
     }
 
     // 	public function testCRUD_Ok();
+
+    public function testLegacyExratesNoRateOk()
+    {
+        $client = TestEnvironment::client();
+
+        // The fixture stores no exchange rates for EUR.
+        $response = $client->get('/modules/api/exrates/EUR', array(
+            'headers' => TestEnvironment::headers()
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $result = json_decode($response->getBody());
+
+        $expected = new stdClass();
+        $expected->curr_abrev = 'EUR';
+        $expected->rate = 0;
+        $expected->date = date('Y-m-d');
+        $this->assertEquals($expected, $result);
+    }
 }

@@ -101,7 +101,7 @@ class Currencies
      * @SWG\Get(
      *   path="/exrates/{curr_abrev}",
      *   summary="Get the latest exchange rate on or before today",
-     *   description="Legacy route, kept for existing callers. Use /exchangerates/{currency}/current instead. When no rate is stored on or before today, rate and date are null.",
+     *   description="Legacy route, kept for existing callers. Use /exchangerates/{currency}/current instead. When no rate is stored on or before today, rate is 0 and date is today.",
      *   tags={"currencies"},
      *   operationId="getLastExchangeRate",
      *   produces={"application/json"},
@@ -146,6 +146,7 @@ class Currencies
                 'rate' => 0,
                 'date' => $date
             )));
+            return;
         }
 
         $myrow = db_fetch_row($result);
