@@ -72,6 +72,58 @@ class SupplierTest extends Crud_Base
     }
 
     // 	public function testCRUD_Ok();
+
+    public function testListPagedOk()
+    {
+        $client = TestEnvironment::client();
+
+        // More suppliers than fit on one page (RESULTS_PER_PAGE is 2), so the
+        // list has a second page.
+        $ids = array();
+        try {
+            for ($i = 0; $i < 3; $i++) {
+                $postData = $this->postData;
+                $postData['supp_ref'] = 'paged ' . $i;
+                $response = $client->post('/modules/api/suppliers/', array(
+                    'headers' => TestEnvironment::headers(),
+                    'form_params' => $postData
+                ));
+                $this->assertEquals('201', $response->getStatusCode());
+                $ids[] = json_decode($response->getBody())->supplier_id;
+            }
+
+            // Walk ?page=1, 2, ... until an empty page. Page 1 is the unpaged
+            // list, and every supplier turns up on exactly one page.
+            $pagedIds = array();
+            $page = 0;
+            do {
+                $page++;
+                $response = $client->get('/modules/api/suppliers/?page=' . $page, array(
+                    'headers' => TestEnvironment::headers()
+                ));
+                $this->assertEquals('200', $response->getStatusCode());
+                $result = json_decode($response->getBody());
+                $this->assertIsArray($result);
+                if ($page == 1) {
+                    $this->assertEquals($this->getAll(), $result);
+                }
+                foreach ($result as $supplier) {
+                    $pagedIds[] = $supplier->supplier_id;
+                }
+            } while (count($result) > 0 && $page <= count($ids) + 1);
+
+            $this->assertEquals(array_unique($pagedIds), $pagedIds);
+            foreach ($ids as $id) {
+                $this->assertContains($id, $pagedIds);
+            }
+        } finally {
+            foreach ($ids as $id) {
+                $client->delete('/modules/api/suppliers/' . $id, array(
+                    'headers' => TestEnvironment::headers()
+                ));
+            }
+        }
+    }
 /*
     public function testCRUD_Ok()
     {

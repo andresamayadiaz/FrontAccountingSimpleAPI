@@ -12,9 +12,16 @@ class Suppliers
     public function get($rest)
     {
         $req = $rest->request();
+
         $page = $req->get("page");
 
-        $this->supplier_all($page);
+        if ($page == null) {
+            $this->supplier_all();
+        } else {
+            // If page = 1 the value will be 0, if page = 2 the value will be 1, ...
+            $from = -- $page * RESULTS_PER_PAGE;
+            $this->supplier_all($from);
+        }
     }
 
     // Get Specific Item by Stock Id

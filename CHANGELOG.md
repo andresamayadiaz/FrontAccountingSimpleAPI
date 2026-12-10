@@ -2,6 +2,9 @@
 
 #### December 2026
 
+- 10 Dec: Fix `GET /suppliers/?page=N`, which used the page number as the row
+  offset, so page 1 started at the second supplier and later pages overlapped.
+  It now pages the same way as the other list endpoints.
 - 07 Dec: Fix `GET /category/?page=N`, which built its SQL without a space
   before `LIMIT` (`t.idLIMIT`) and so could not list a page of categories.
   Fix the legacy `GET /exrates/{curr_abrev}` for a currency with no stored
