@@ -2,6 +2,11 @@
 
 #### December 2026
 
+- 12 Dec: Fix `GET /sales/13/`, which looked for deliveries in `sales_orders`
+  and so always answered an empty list; deliveries are read from `debtor_trans`,
+  like invoices and credit notes. Fix `PUT /sales/{trans_no}/{trans_type}`,
+  which said "# 1 has been updated." for every document; it now gives the
+  number of the document it updated.
 - 10 Dec: Fix `GET /suppliers/?page=N`, which used the page number as the row
   offset, so page 1 started at the second supplier and later pages overlapped.
   It now pages the same way as the other list endpoints.

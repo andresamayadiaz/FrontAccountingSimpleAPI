@@ -83,7 +83,10 @@ function sales_all($trans_type, $from = null) {
 	$info = array();
 	$sale_index = 0;
 
-	if ($trans_type == ST_SALESINVOICE || $trans_type == ST_CUSTCREDIT) {
+	if ($trans_type == ST_SALESINVOICE || $trans_type == ST_CUSTCREDIT || $trans_type == ST_CUSTDELIVERY) {
+		// Deliveries are customer transactions, written to debtor_trans like
+		// invoices and credit notes. sales_orders only ever holds orders and
+		// quotations, so looking for them there always found nothing.
 		$sql = "SELECT trans_no, type FROM ".TB_PREF."debtor_trans WHERE type=".db_escape($trans_type)." LIMIT ".$from.", ".RESULTS_PER_PAGE;
 		$query = db_query($sql, "error");
 
@@ -136,7 +139,7 @@ function sales_all($trans_type, $from = null) {
 
 			$sale_index++;
 		}
-	} else if ($trans_type == ST_SALESORDER || $trans_type == ST_SALESQUOTE || $trans_type == ST_CUSTDELIVERY) {
+	} else if ($trans_type == ST_SALESORDER || $trans_type == ST_SALESQUOTE) {
 		$sql = "SELECT order_no, trans_type FROM ".TB_PREF."sales_orders WHERE trans_type=".db_escape($trans_type)." LIMIT ".$from.", ".RESULTS_PER_PAGE;
 		$query = db_query($sql, "error");
 
@@ -473,25 +476,27 @@ function sales_edit($trans_no, $trans_type) {
     api_error(500, _('Could Not Save to Database'));
   }
 
+  // trans_no is an array of document number => version, as in sales_add();
+  // %d of the array itself printed 1 for every document.
   switch($cart->trans_type) {
   	case ST_SALESQUOTE:
-  		api_success_response(sprintf(_("Quotation # %d has been updated."), $cart->trans_no));
+  		api_success_response(sprintf(_("Quotation # %d has been updated."), key($cart->trans_no)));
   		return;
   		break;
   	case ST_SALESORDER:
-  		api_success_response(sprintf(_("Order # %d has been updated."), $cart->trans_no));
+  		api_success_response(sprintf(_("Order # %d has been updated."), key($cart->trans_no)));
   		return;
   		break;
   	case ST_SALESINVOICE:
-  		api_success_response(sprintf(_("Invoice # %d has been updated."), $cart->trans_no));
+  		api_success_response(sprintf(_("Invoice # %d has been updated."), key($cart->trans_no)));
   		return;
   		break;
   	case ST_CUSTCREDIT:
-  		api_success_response(sprintf(_("Credit # %d has been updated."), $cart->trans_no));
+  		api_success_response(sprintf(_("Credit # %d has been updated."), key($cart->trans_no)));
   		return;
   		break;
   	case ST_CUSTDELIVERY:
-  		api_success_response(sprintf(_("Delivery # %d has been updated."), $cart->trans_no));
+  		api_success_response(sprintf(_("Delivery # %d has been updated."), key($cart->trans_no)));
   		return;
   		break;
   }

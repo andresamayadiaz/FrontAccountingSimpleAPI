@@ -264,4 +264,168 @@ class SalesTest extends TestCase
         $this->assertEquals($count0, $count2);
         */
     }
+
+    /**
+     * Post one sales document of $transType for a customer and item of its
+     * own, and return the number FrontAccounting gave it.
+     *
+     * The number is only in the message POST /sales/ answers with, which is
+     * asserted in full: a write FA refuses still comes back as a 200.
+     */
+    private function postSale($client, $transType, $ref, $message)
+    {
+        $response = $client->post('/modules/api/customers/', array(
+            'headers' => TestEnvironment::headers(),
+            'form_params' => array(
+                'name' => 'Sales Customer ' . $ref,
+                'debtor_ref' => 'S' . $ref,
+                'address' => 'address',
+                'tax_id' => 'tax_id',
+                'curr_code' => 'USD',
+                'credit_status' => '1',
+                'payment_terms' => '1',
+                'discount' => '0',
+                'pymt_discount' => '0',
+                'credit_limit' => '1000',
+                'sales_type' => '1',
+                'notes' => 'notes'
+            )
+        ));
+        $this->assertEquals('201', $response->getStatusCode());
+        $customerId = json_decode($response->getBody())->debtor_no;
+
+        $response = $client->get('/modules/api/customers/' . $customerId . '/branches/', array(
+            'headers' => TestEnvironment::headers()
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $branchId = json_decode($response->getBody())[0]->branch_code;
+
+        $stockId = 'S' . $ref;
+        TestEnvironment::createItem($client, $stockId, 'Sales Item');
+
+        $response = $client->post('/modules/api/sales/', array(
+            'headers' => TestEnvironment::headers(),
+            'form_params' => array(
+                'trans_type' => $transType,
+                'ref' => $ref,
+                'comments' => 'comments',
+                'order_date' => '01/02/2013',
+                'delivery_date' => '03/04/2013',
+                'cust_ref' => 'cust_ref',
+                'deliver_to' => 'deliver_to',
+                'delivery_address' => 'delivery_address',
+                'phone' => 'phone',
+                'ship_via' => '0',
+                'location' => 'DEF',
+                'freight_cost' => '0',
+                'customer_id' => $customerId,
+                'branch_id' => $branchId,
+                'sales_type' => '1',
+                'dimension_id' => '0',
+                'dimension2_id' => '0',
+                'items' => array(
+                    0 => array(
+                        'stock_id' => $stockId,
+                        'qty' => '1',
+                        'price' => '2',
+                        'discount' => '0',
+                        'description' => 'description'
+                    )
+                ),
+            )
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $body = trim((string)$response->getBody());
+        $this->assertMatchesRegularExpression('/^' . $message . ' # \d+ has been entered\.$/', $body);
+
+        preg_match('/\d+/', $body, $matches);
+        return $matches[0];
+    }
+
+    /**
+     * GET /sales/13/ lists deliveries.
+     *
+     * Deliveries are written to debtor_trans, like invoices and credit notes;
+     * the list looked for them in sales_orders and always came back empty.
+     */
+    public function testListDeliveriesOk()
+    {
+        $client = TestEnvironment::client();
+
+        $ref = substr(uniqid(), -10);
+        $transNo = $this->postSale($client, ST_CUSTDELIVERY, $ref, 'Delivery');
+
+        // Walk the pages (RESULTS_PER_PAGE is 2) until the delivery turns up
+        // or a page comes back empty.
+        $found = null;
+        $page = 0;
+        do {
+            $page++;
+            $response = $client->get('/modules/api/sales/' . ST_CUSTDELIVERY . '/?page=' . $page, array(
+                'headers' => TestEnvironment::headers()
+            ));
+            $this->assertEquals('200', $response->getStatusCode());
+            $result = json_decode($response->getBody());
+            $this->assertIsArray($result);
+            foreach ($result as $delivery) {
+                if ($delivery->trans_no == $transNo) {
+                    $found = $delivery;
+                }
+            }
+        } while ($found === null && count($result) > 0 && $page < 100);
+
+        $this->assertNotNull($found, "Delivery $transNo is not in the delivery list");
+        $this->assertEquals(ST_CUSTDELIVERY, $found->type);
+        $this->assertEquals($ref, $found->reference);
+        $this->assertEquals('2', $found->Total);
+        $this->assertEquals('S' . $ref, $found->line_items[0]->stock_id);
+    }
+
+    /**
+     * PUT /sales/ answers with the number of the document it updated.
+     *
+     * It printed the cart's trans_no array with %d, so every update said
+     * "# 1". Two orders are posted so the one updated is not number 1.
+     */
+    public function testEditReportsDocumentNumberOk()
+    {
+        $client = TestEnvironment::client();
+
+        $this->postSale($client, ST_SALESORDER, substr(uniqid(), -10), 'Order');
+        $orderNo = $this->postSale($client, ST_SALESORDER, substr(uniqid(), -10), 'Order');
+        $this->assertGreaterThan(1, $orderNo);
+
+        $response = $client->get('/modules/api/sales/' . $orderNo . '/' . ST_SALESORDER, array(
+            'headers' => TestEnvironment::headers()
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $order = json_decode($response->getBody());
+
+        $response = $client->put('/modules/api/sales/' . $orderNo . '/' . ST_SALESORDER, array(
+            'headers' => TestEnvironment::headers(),
+            'form_params' => array(
+                'ref' => $order->ref,
+                'comments' => 'new comments',
+                'order_date' => $order->order_date,
+                'delivery_date' => $order->delivery_date,
+                'cust_ref' => $order->cust_ref,
+                'deliver_to' => $order->deliver_to,
+                'delivery_address' => $order->delivery_address,
+                'phone' => $order->phone,
+                'location' => 'DEF',
+                'freight_cost' => '0',
+                'customer_id' => $order->customer_id,
+                'branch_id' => $order->branch_id,
+                'sales_type' => $order->sales_type,
+            )
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $this->assertEquals("Order # $orderNo has been updated.", trim((string)$response->getBody()));
+
+        $response = $client->get('/modules/api/sales/' . $orderNo . '/' . ST_SALESORDER, array(
+            'headers' => TestEnvironment::headers()
+        ));
+        $this->assertEquals('200', $response->getStatusCode());
+        $this->assertEquals('new comments', json_decode($response->getBody())->comments);
+    }
 }
