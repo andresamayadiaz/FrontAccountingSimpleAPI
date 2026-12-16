@@ -195,6 +195,8 @@ class Journal
         $info['id'] = $id;
         // error_log(var_export($info, true), 4);
         api_success_response($info);
+        // put() fills the fields a caller leaves out from this.
+        return $info;
     }
 
     /**

@@ -2,6 +2,10 @@
 
 #### December 2026
 
+- 16 Dec: Fix `PUT /journal/{id}` when the body leaves fields out. It meant to
+  keep the stored values for those, but `getById()` returned nothing, so a
+  missing date went into the UPDATE as '' and failed (a 200 carrying page HTML
+  on PHP 7.4, a 500 on 8.3), with nothing saved. Sending only `memo` now works.
 - 12 Dec: Fix `GET /sales/13/`, which looked for deliveries in `sales_orders`
   and so always answered an empty list; deliveries are read from `debtor_trans`,
   like invoices and credit notes. Fix `PUT /sales/{trans_no}/{trans_type}`,

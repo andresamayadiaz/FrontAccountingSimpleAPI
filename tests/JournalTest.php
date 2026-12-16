@@ -221,4 +221,44 @@ class JournalTest extends Crud_Base
         $this->assertEquals($count0, $count2);
     }
 
+    public function testPartialPutKeepsOtherFieldsOk()
+    {
+        $client = TestEnvironment::client();
+        $postData = $this->postData;
+        $postData['reference'] = 'J' . TestEnvironment::createId();
+
+        $response = $client->post($this->url, array(
+            'headers' => TestEnvironment::headers(),
+            $this->method => $postData
+        ));
+        $this->assertEquals('201', $response->getStatusCode());
+        $id = json_decode($response->getBody())->{$this->keyProperty};
+        $type = '0'; // ST_JOURNAL
+
+        try {
+            // Only the memo. Every field left out has to keep its value.
+            $response = $client->put($this->url . $id, array(
+                'headers' => TestEnvironment::headers(),
+                $this->method => array('memo' => 'Only the memo edited')
+            ));
+            $this->assertEquals('200', $response->getStatusCode());
+            $this->assertEquals($id, json_decode($response->getBody())->id);
+
+            $response = $client->get($this->url . $type . '/' . $id, array(
+                'headers' => TestEnvironment::headers()
+            ));
+            $this->assertEquals('200', $response->getStatusCode());
+            $result = json_decode($response->getBody());
+            $this->assertEquals('Only the memo edited', $result->memo);
+            $this->assertEquals($postData['trans_date'], $result->trans_date);
+            $this->assertEquals($postData['document_date'], $result->document_date);
+            $this->assertEquals($postData['event_date'], $result->event_date);
+            $this->assertEquals($postData['document_ref'], $result->document_ref);
+        } finally {
+            $client->delete($this->url . $type . '/' . $id, array(
+                'headers' => TestEnvironment::headers()
+            ));
+        }
+    }
+
 }
