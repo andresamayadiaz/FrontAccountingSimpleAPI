@@ -2,6 +2,10 @@
 
 #### December 2026
 
+- 30 Dec: Fix `PUT /journal/{id}` when a field is left out. It is meant to keep
+  the stored value, but the existing entry was never read back. Leaving out
+  `document_ref` emptied it, and leaving out a date saved nothing: a 500 on PHP
+  8.1 and later, a 200 carrying page HTML on 7.4.
 - 12 Dec: Fix `GET /sales/13/`, which looked for deliveries in `sales_orders`
   and so always answered an empty list; deliveries are read from `debtor_trans`,
   like invoices and credit notes. Fix `PUT /sales/{trans_no}/{trans_type}`,

@@ -221,4 +221,56 @@ class JournalTest extends Crud_Base
         $this->assertEquals($count0, $count2);
     }
 
+    /**
+     * A field left out of a PUT keeps its stored value.
+     */
+    public function testPutPartial_KeepsOtherFields()
+    {
+        $client = TestEnvironment::client();
+
+        $response = $client->post($this->url, array(
+            'headers' => TestEnvironment::headers(),
+            $this->method => $this->postData
+        ));
+        $this->assertEquals('201', $response->getStatusCode());
+        $id = json_decode($response->getBody())->id;
+        $expected = $this->getJournal($id);
+
+        $partials = array(
+            array('memo' => 'Memo only'),
+            array('document_ref' => 'INV_ONLY'),
+            // Every date but no document_ref, which used to be answered with a
+            // 200 and an emptied document_ref.
+            array(
+                'trans_date' => '2013-02-14',
+                'document_date' => '2013-02-13',
+                'event_date' => '2013-02-15'
+            )
+        );
+        foreach ($partials as $partial) {
+            $response = $client->put($this->url . $id, array(
+                'headers' => TestEnvironment::headers(),
+                'http_errors' => false,
+                $this->method => $partial
+            ));
+            $sent = implode(', ', array_keys($partial));
+            $this->assertEquals('200', $response->getStatusCode(), "PUT of $sent");
+            $this->assertEquals($id, json_decode($response->getBody())->id);
+
+            foreach ($partial as $key => $value) {
+                $expected->{$key} = $value;
+            }
+            $this->assertEquals($expected, $this->getJournal($id), "GET after PUT of $sent");
+        }
+
+        TestEnvironment::deleteJournal($client, $id);
+    }
+
+    private function getJournal($id)
+    {
+        $response = TestEnvironment::client()->get($this->url . '0/' . $id, array(
+            'headers' => TestEnvironment::headers()
+        ));
+        return json_decode($response->getBody());
+    }
 }
